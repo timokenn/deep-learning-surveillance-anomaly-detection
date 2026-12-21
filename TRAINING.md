@@ -29,8 +29,8 @@ drive.mount('/content/drive')
 
 ```python
 import os, subprocess
-REPO = "timokenn/ucf-crime-staged-detection"
-DIR = "/content/ucf-crime-staged-detection"
+REPO = "timokenn/deep-learning-surveillance-anomaly-detection"
+DIR = "/content/deep-learning-surveillance-anomaly-detection"
 
 if not os.path.exists(DIR):
     url = f"https://github.com/{REPO}.git"
@@ -46,7 +46,7 @@ if not os.path.exists(DIR):
 else:
     print(subprocess.run(["git", "-C", DIR, "pull", "-q"], capture_output=True, text=True).stderr or "updated")
 
-%cd /content/ucf-crime-staged-detection
+%cd /content/deep-learning-surveillance-anomaly-detection
 !git log --oneline -1
 ```
 
