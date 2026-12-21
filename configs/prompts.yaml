@@ -1,0 +1,22 @@
+# Paired prompt bank for the counterfactual contrast card.
+# Each anomaly class has 3 anomaly prompts and 3 visually similar normal prompts.
+# Matches against these prompts are text similarities, not reasons for the model's decision.
+classes:
+  Shoplifting:
+    anomaly:
+      - a CCTV image of a person hiding merchandise inside their clothing in a store
+      - a security camera view of a shopper slipping a product into their bag without paying
+      - a surveillance image of a person concealing an item in their pocket in a shop aisle
+    normal:
+      - a CCTV image of a shopper browsing items on store shelves
+      - a security camera view of a customer placing items into a shopping basket
+      - a surveillance image of a customer paying for items at the checkout counter
+  Shooting:
+    anomaly:
+      - a CCTV image of a person firing a handgun
+      - a security camera view of a person aiming a gun at other people
+      - a surveillance image of people running away from a gunman
+    normal:
+      - a CCTV image of a person pointing a phone to take a photo
+      - a security camera view of people walking quickly across a street
+      - a surveillance image of a person holding a dark tool in their hand

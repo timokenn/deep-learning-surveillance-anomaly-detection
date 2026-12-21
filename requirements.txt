@@ -1,0 +1,23 @@
+# Pinned versions. The code was tested on CPU with exactly these versions (torch CPU build).
+# On a Colab T4, install the CUDA 12.6 build of the same torch/torchvision first:
+#   pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu126
+# then: pip install -r requirements.txt
+torch==2.14.1
+torchvision==0.29.1
+open_clip_torch==4.3.0
+timm==1.0.32
+huggingface_hub==2.8.0
+ftfy==6.3.1
+numpy==2.4.6
+pandas==3.1.2
+scikit-learn==1.9.1
+opencv-python-headless==5.1.0.95
+pillow==13.0.0
+matplotlib==3.11.2
+PyYAML==6.0.5
+requests==2.34.2
+tabulate==0.10.0
+kaggle==2.2.5
+six==1.17.0
+gradio==6.34.0
+pytest==9.2.0

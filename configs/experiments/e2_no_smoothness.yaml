@@ -1,0 +1,5 @@
+description: >
+  E2. Temporal smoothness loss off. Tests whether penalising score jumps between
+  neighbouring segments helps ranking and produces steadier timelines.
+train:
+  use_smoothness: false

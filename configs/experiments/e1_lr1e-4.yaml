@@ -1,0 +1,5 @@
+description: >
+  E1. Learning rate 1e-3 -> 1e-4. Tests whether a smaller step size gives more stable
+  validation AUC on this small training set, at the cost of slower convergence.
+train:
+  lr: 1.0e-4
