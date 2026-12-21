@@ -1,0 +1,113 @@
+# Baseline configuration. Every run saves a resolved copy of this file next to its results.
+# Experiment files in configs/experiments/ override only the keys they change.
+
+seed: 42
+
+paths:
+  root: /content/drive/MyDrive/ucf_crime_subset   # Google Drive folder for all data and results
+  raw: ${paths.root}/raw                          # downloaded videos and text files (Kaggle layout kept)
+  manifest: ${paths.root}/manifest.csv            # selected subset (written by data/download_subset.py)
+  splits: ${paths.root}/splits.csv                # train/val/test assignment, made once and reused
+  metadata: ${paths.features}/metadata.csv        # per-video metadata (written by data/extract_features.py)
+  annotations: ${paths.root}/annotations.csv      # temporal annotations, one row per anomalous segment
+  features: ${paths.root}/features/${extraction.tag}
+  runs: ${paths.root}/runs
+  analysis: ${paths.root}/analysis
+  scratch: /content/tmp_download                  # local Colab disk used while downloading
+
+dataset:
+  kaggle_ref: minmints/ufc-crime-full-dataset
+  train_split_file: Anomaly_Train.txt
+  test_split_file: Anomaly_Test.txt
+  annotation_file: Temporal_Anomaly_Annotation_for_Testing_Videos.txt
+  readme_file: ReadMe-Anomaly-Detection.txt
+  max_train_per_anomaly_class: 30
+  num_train_normal: 60
+  num_test_normal: 30          # seeded sample of the official normal test videos
+  val_fraction: 0.2            # stratified by class, taken from the official training set only
+  free_space_margin_gb: 2      # download only if free space >= remaining download size + this margin
+  sample_decode_videos: 3      # videos per class decoded during verification
+
+extraction:
+  encoder: ViT-B-16
+  pretrained: openai
+  clip_len: 16                 # frames per clip, non-overlapping
+  frames_per_clip: 4           # frames sampled uniformly inside each clip, then mean-pooled
+  min_last_clip_frames: 1      # the short final clip is kept if it has at least this many frames
+  batch_frames: 256            # frames per encoder batch
+  precision: fp16              # fp16 autocast on GPU, fp32 on CPU
+  tag: ${extraction.encoder}_${extraction.pretrained}_f${extraction.frames_per_clip}
+
+model:
+  hidden_dim: 128
+  conv_kernel: 3
+  attn_heads: 4
+  attn_window: 16              # causal attention looks back this many steps (segments at train time)
+  ffn_mult: 2
+  dropout: 0.3
+  activation: gelu
+
+train:
+  num_segments: 32             # training-time resampling only
+  optimizer: adamw
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  batch_videos: 16             # half anomalous, half normal
+  epochs: 60
+  topk: 4                      # top-k segments for MIL ranking and video classification
+  margin: 1.0
+  lambda_sparsity: 0.01
+  lambda_smoothness: 0.1
+  use_smoothness: true
+  lambda_cls: 1.0
+  grad_clip: 5.0
+  num_workers: 0
+  selection_metric: val_roc_auc   # ties broken by val_pr_auc
+  inference_segment_clips: auto   # auto = median(num_clips / num_segments) over training videos
+
+systems:
+  # Thresholds marked "tune" are set on the validation split by evaluation/tune_systems.py.
+  A:
+    threshold: tune
+  B:
+    window_clips: 5            # causal moving average window
+    threshold: tune            # enter threshold
+    exit_margin: 0.1           # exit when the average drops below threshold - exit_margin
+    min_persist_clips: 2
+  C:
+    ema_alpha: 0.3             # weight of the newest clip score in the EMA
+    class_ema_alpha: 0.3
+    suspicion_threshold: tune  # Normal -> Early Suspicion
+    confirm_offset: 0.1        # confirm threshold = suspicion_threshold + confirm_offset (tuned on val)
+    max_entropy: 0.6           # normalised entropy (0..1) allowed for a class verdict
+    min_persist_clips: 3
+    exit_margin: 0.1
+    recheck_interval: 4
+    cooldown_clips: 4
+  tune_grid:
+    thresholds: 101            # number of candidate thresholds between score quantiles
+    confirm_offsets: [0.0, 0.05, 0.1, 0.2]   # searched for System C variants
+  sensitivity_presets:         # targets for demo presets, measured on validation
+    high: {target_val_recall: 0.95}
+    medium: {target: best_f1}
+    low: {target_val_recall: 0.7}
+
+contrast:
+  prompt_file: configs/prompts.yaml
+
+robustness:
+  corruptions:
+    jpeg: [50, 20, 10]          # JPEG quality applied to each sampled frame
+    darken: [0.6, 0.4, 0.2]     # brightness multiplier
+    downscale: [0.5, 0.25, 0.125]  # scale factor before resizing back up
+
+evaluation:
+  bootstrap_samples: 1000
+  ci: 0.95
+
+demo:
+  max_upload_mb: 200
+  max_duration_s: 600
+  checkpoint: ${paths.runs}/selected/best.pt
+  tuned: ${paths.runs}/selected/systems_tuned.json
+  precomputed_dir: ${paths.runs}/selected/demo_cache

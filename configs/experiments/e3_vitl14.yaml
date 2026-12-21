@@ -1,0 +1,6 @@
+description: >
+  E3 (optional). ViT-L-14 features instead of ViT-B-16. Tests whether a larger frozen
+  encoder improves separability. Requires a second feature extraction run.
+extraction:
+  encoder: ViT-L-14
+  pretrained: openai

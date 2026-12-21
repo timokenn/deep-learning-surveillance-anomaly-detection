@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+.venv/
+venv/
+# data and results live on Google Drive, never in the repo
+*.mp4
+*.npy
+*.pt
+*.pkl
+kaggle.json
